@@ -78,7 +78,19 @@ header {
 h1 {
   font: 600 3.25rem/1 var(--brand);
   letter-spacing: -0.03em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.logo-o {
+  height: 0.68em;
+  max-height: 0.68em;
+  width: auto;
+  object-fit: contain;
+  display: inline-block;
+  margin: 0 0.03em 0 0.01em;
+  transform: translateY(0.06em);
+  flex-shrink: 0;
 }
 
 .right {
@@ -126,6 +138,10 @@ button {
   border-radius: 10px;
   font-size: 12px;
   color: var(--slate);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .sq:hover {
@@ -355,15 +371,65 @@ li.done .tm {
   text-align: right;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
+  .wrap {
+    padding: 20px 16px calc(150px + env(safe-area-inset-bottom, 0px));
+  }
+
   .now {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
   #nt,
   #nd {
-    font-size: 12px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  header {
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  .right {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .badge {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    padding: 0 12px;
+  }
+
+  .badge b {
+    font-size: 16px;
+  }
+
+  .right .sq {
+    flex: 1 1 auto;
+    padding: 0 10px;
+  }
+
+  .add-dock {
+    padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #name {
+    flex: 1 1 100%;
+  }
+
+  .add .dl,
+  .add .btn {
+    flex: 1 1 0;
+    justify-content: center;
   }
 }
 

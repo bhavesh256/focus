@@ -1,165 +1,115 @@
 <!doctype html>
 <html lang="en">
-    <head>
-    <meta charset="UTF-8" />
-    <title>FOCUS</title>
-    <meta
-      name="description"
-      content="FOCUS is a minimalist to-do list with a built-in focus timer and a running total of time spent. Set hours and minutes per task, start a full-screen distraction-free countdown, and hear synthesized chimes. Similar to Pomodoro and time-tracking apps."
-    />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#000000" />
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/png" href="/public/logo.png" />
-    <link rel="apple-touch-icon" href="/public/logo.png" />
-    <link rel="preconnect" href="https://googleapis.com" />
-    <link rel="preconnect" href="https://gstatic.com" crossorigin />
-    <link
-      href="https://googleapis.com"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="style.css" />
-  </head>
 
-  <body>
-    <div class="wrap">
-      <div class="now">
-        <div id="nt">--:--:--</div>
-        <div id="nd"></div>
-      </div>
-      <header>
-        <h1>FOCUS</h1>
-        <div class="right">
-          <div class="badge">
-            <small>Focused</small><b id="tot">00:00:00</b>
-          </div>
-          <button class="sq" id="rst" title="Reset total time">
-            Reset Stats
-          </button>
-          <button
-            class="sq"
-            id="snd"
-            aria-label="Sound on/off"
-            title="Sound on/off"
-          ></button>
-          <button
-            class="sq"
-            id="thm"
-            aria-label="Light or dark mode"
-            title="Light or dark mode"
-          ></button>
+<head>
+  <meta charset="UTF-8" />
+  <title>Focus</title>
+  <meta name="description"
+    content="FOCUS is a minimalist to-do list with a built-in focus timer and a running total of time spent. Set hours and minutes per task, start a full-screen distraction-free countdown, and hear synthesized chimes. Similar to Pomodoro and time-tracking apps." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="./public/logo.png" />
+  <link rel="apple-touch-icon" href="./public/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="now">
+      <div id="nt">--:--:--</div>
+      <div id="nd"></div>
+    </div>
+    <header>
+      <h1>focus</h1>
+      <div class="right">
+        <div class="badge">
+          <small>Focused</small><b id="tot">00:00:00</b>
         </div>
-      </header>
-      <div class="add">
-        <input
-          type="text"
-          id="name"
-          placeholder="What are you working on?"
-          maxlength="120"
-          autocomplete="off"
-        />
-        <button
-          class="dl"
-          id="dl"
-          type="button"
-          aria-label="Set duration"
-        ></button>
-        <button class="btn" id="add">Add Task</button>
+        <button class="sq" id="rst" title="Reset total time">
+          Reset Stats
+        </button>
+        <button class="sq" id="snd" aria-label="Sound on/off" title="Sound on/off"></button>
+        <button class="sq" id="thm" aria-label="Light or dark mode" title="Light or dark mode"></button>
       </div>
-      <ul id="list"></ul>
-      <div class="foot">
-        <span id="cnt"></span><button id="clr" hidden>Clear completed</button>
+    </header>
+    <ul id="list"></ul>
+    <div class="foot">
+      <span id="cnt"></span><button id="clr" hidden>Clear completed</button>
+    </div>
+  </div>
+
+  <div class="add-dock">
+    <div class="add">
+      <input type="text" id="name" placeholder="What are you working on?" maxlength="120" autocomplete="off" />
+      <button class="dl" id="dl" type="button" aria-label="Set duration"></button>
+      <button class="btn" id="add">Add Task</button>
+    </div>
+  </div>
+
+  <div id="cfm" role="alertdialog" aria-modal="true" aria-labelledby="ctt">
+    <div class="dbox">
+      <div class="lbl2" id="ctt">Reset stats</div>
+      <p class="cmsg">
+        This clears your total focused time. This cannot be undone.
+      </p>
+      <div class="drow">
+        <button id="ccn" type="button">Cancel</button><button id="cok" class="btn" type="button">Reset</button>
       </div>
     </div>
+  </div>
 
-    <div id="cfm" role="alertdialog" aria-modal="true" aria-labelledby="ctt">
-      <div class="dbox">
-        <div class="lbl2" id="ctt">Reset stats</div>
-        <p class="cmsg">
-          This clears your total focused time. This cannot be undone.
-        </p>
-        <div class="drow">
-          <button id="ccn" type="button">Cancel</button
-          ><button id="cok" class="btn" type="button">Reset</button>
-        </div>
+  <div id="dlg" role="dialog" aria-modal="true" aria-label="Set duration">
+    <div class="dbox">
+      <div class="lbl2">Set duration</div>
+      <div class="dro" id="dro">00:25:00</div>
+      <svg id="dial" viewBox="0 0 240 240">
+        <circle cx="120" cy="120" r="92" fill="none" style="stroke: var(--line)" stroke-width="14" />
+        <g id="dtk"></g>
+        <path id="darc" d="" fill="none" style="stroke: var(--accent)" stroke-width="14" stroke-linecap="round" />
+        <circle id="dhd" r="15" cx="120" cy="28" style="fill: var(--card); stroke: var(--accent)" stroke-width="4" />
+        <text x="120" y="124" text-anchor="middle" font-size="12" style="fill: var(--slate)">
+          drag to set minutes
+        </text>
+      </svg>
+      <div class="drow">
+        <button id="hm1" type="button">−1 hr</button><button id="hp1" type="button">+1 hr</button>
+      </div>
+      <div class="drow">
+        <button id="dcn" type="button">Cancel</button><button id="dset" class="btn" type="button">Set</button>
       </div>
     </div>
+  </div>
 
-    <div id="dlg" role="dialog" aria-modal="true" aria-label="Set duration">
-      <div class="dbox">
-        <div class="lbl2">Set duration</div>
-        <div class="dro" id="dro">00:25:00</div>
-        <svg id="dial" viewBox="0 0 240 240">
-          <circle
-            cx="120"
-            cy="120"
-            r="92"
-            fill="none"
-            style="stroke: var(--line)"
-            stroke-width="14"
-          />
-          <g id="dtk"></g>
-          <path
-            id="darc"
-            d=""
-            fill="none"
-            style="stroke: var(--accent)"
-            stroke-width="14"
-            stroke-linecap="round"
-          />
-          <circle
-            id="dhd"
-            r="15"
-            cx="120"
-            cy="28"
-            style="fill: var(--card); stroke: var(--accent)"
-            stroke-width="4"
-          />
-          <text
-            x="120"
-            y="124"
-            text-anchor="middle"
-            font-size="12"
-            style="fill: var(--slate)"
-          >
-            drag to set minutes
-          </text>
-        </svg>
-        <div class="drow">
-          <button id="hm1" type="button">−1 hr</button
-          ><button id="hp1" type="button">+1 hr</button>
-        </div>
-        <div class="drow">
-          <button id="dcn" type="button">Cancel</button
-          ><button id="dset" class="btn" type="button">Set</button>
-        </div>
-      </div>
+  <div id="fm" role="dialog" aria-modal="true" aria-labelledby="ft">
+    <div class="lbl">Currently focusing on</div>
+    <div id="ft"></div>
+    <div id="clk">00:25:00</div>
+    <div class="bar">
+      <div id="pg"></div>
     </div>
-
-    <div id="fm" role="dialog" aria-modal="true" aria-labelledby="ft">
-      <div class="lbl">Currently focusing on</div>
-      <div id="ft"></div>
-      <div id="clk">00:25:00</div>
-      <div class="bar"><div id="pg"></div></div>
-      <div class="ctl">
-        <button id="pz" class="p">Pause</button>
-        <button id="p5">+5 Min</button>
-        <button id="dn">Mark Done</button>
-        <button id="ex">Exit</button>
-      </div>
-      <div class="hint" id="hint">Space to pause or resume</div>
+    <div class="ctl">
+      <button id="pz" class="p">Pause</button>
+      <button id="p5">+5 Min</button>
+      <button id="dn">Mark Done</button>
+      <button id="ex">Exit</button>
     </div>
+    <div class="hint" id="hint">Space to pause or resume</div>
+  </div>
 
-    <script src="app.js"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js');
-        });
-      }
-    </script>
-  </body>
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js");
+      });
+    }
+  </script>
+</body>
+
 </html>

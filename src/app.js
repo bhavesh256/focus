@@ -14,7 +14,7 @@ if (S.sound === undefined) S.sound = true;
 const save = () => {
   try {
     localStorage.setItem(KEY, JSON.stringify(S));
-  } catch {}
+  } catch { }
 };
 const p2 = (n) => String(n).padStart(2, "0");
 const hms = (s) => {
@@ -109,7 +109,7 @@ function render() {
   if (!S.tasks.length) {
     const e = document.createElement("li");
     e.className = "empty";
-    e.textContent = "No tasks yet. Add one above.";
+    e.textContent = "No tasks yet. Add one below.";
     ul.appendChild(e);
   }
   S.tasks.forEach((t) => {
@@ -399,7 +399,7 @@ document.addEventListener("visibilitychange", () => {
 
 /* Sound toggle */
 const ON =
-    '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   OFF =
     '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6"/><path d="m22 9-6 6"/></svg>';
 function paintSnd() {
@@ -419,7 +419,7 @@ const isDark = () =>
     ? root.dataset.theme === "dark"
     : matchMedia("(prefers-color-scheme: dark)").matches;
 const MOON =
-    '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   SUN =
     '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const paintThm = () => {
@@ -466,17 +466,17 @@ const Dial = {
       "d",
       this.m
         ? "M120 " +
-            (120 - R) +
-            " A" +
-            R +
-            " " +
-            R +
-            " 0 " +
-            (this.m > 30 ? 1 : 0) +
-            " 1 " +
-            x +
-            " " +
-            y
+        (120 - R) +
+        " A" +
+        R +
+        " " +
+        R +
+        " 0 " +
+        (this.m > 30 ? 1 : 0) +
+        " 1 " +
+        x +
+        " " +
+        y
         : "",
     );
     $("#dhd").setAttribute("cx", x);

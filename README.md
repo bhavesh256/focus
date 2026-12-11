@@ -9,7 +9,8 @@
 
 A minimal task-based focus timer and session tracker designed for distraction-free deep work.
 
-**Live:** [focus-bhavesh256.onrender.com/](focus-bhavesh256.onrender.com/)
+[Launch FOCUS](https://focus-bhavesh256.onrender.com/)
+
 
 ---
 

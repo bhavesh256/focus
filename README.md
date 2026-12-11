@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/public/logo.png" alt="FOCUS Logo" width="600">
+  <img src="src/public/logo.png" alt="FOCUS Logo" width="200">
 </p>
 
 # FOCUS

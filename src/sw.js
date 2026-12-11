@@ -1,11 +1,11 @@
-const CACHE_NAME = 'focus-pwa-v2';
+const CACHE_NAME = 'focus-pwa-v3';
 const ASSETS = [
-  './',
-  './index.html',
-  './style.css',
-  './app.js',
-  './manifest.json',
-  './public/logo.png'
+  '/',
+  '/index.html',
+  '/style.css',
+  '/app.js',
+  '/manifest.json',
+  '/public/logo.png'
 ];
 
 self.addEventListener('install', (event) => {

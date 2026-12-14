@@ -103,6 +103,40 @@ const Snd = {
 };
 
 /* List */
+let editingTask = null;
+function openEdit(t) {
+  editingTask = t;
+  $("#ename").value = t.name;
+  $("#edesc").value = t.desc || "";
+  $("#edlg").classList.add("on");
+  $("#ename").focus();
+}
+function closeEdit() {
+  editingTask = null;
+  $("#edlg").classList.remove("on");
+}
+$("#ecn").onclick = closeEdit;
+$("#esv").onclick = () => {
+  if (!editingTask) return;
+  const n = $("#ename").value.trim();
+  if (!n) {
+    $("#ename").focus();
+    return;
+  }
+  editingTask.name = n;
+  editingTask.desc = $("#edesc").value.trim();
+  save();
+  render();
+  closeEdit();
+  Snd.play("tick");
+};
+$("#ename").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("#esv").click();
+});
+$("#edlg").addEventListener("pointerdown", (e) => {
+  if (e.target === $("#edlg")) closeEdit();
+});
+
 function render() {
   const ul = $("#list");
   ul.innerHTML = "";
@@ -139,6 +173,12 @@ function render() {
       g.textContent = spent(t.spent) + " spent";
       nm.appendChild(g);
     }
+    if (t.desc) {
+      const ds = document.createElement("p");
+      ds.className = "desc";
+      ds.textContent = t.desc;
+      nm.appendChild(ds);
+    }
     const tm = document.createElement("div");
     tm.className = "tm";
     const d = document.createElement("button");
@@ -162,18 +202,26 @@ function render() {
     go.textContent = "Start";
     go.disabled = t.done;
     go.onclick = () => open(t.id);
+    const ed = document.createElement("button");
+    ed.className = "x";
+    ed.innerHTML =
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    ed.setAttribute("aria-label", "Edit task");
+    ed.title = "Edit task";
+    ed.onclick = () => openEdit(t);
     const x = document.createElement("button");
-    x.className = "x";
+    x.className = "x del";
     x.innerHTML =
       '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     x.setAttribute("aria-label", "Delete");
+    x.title = "Delete";
     x.onclick = () => {
       Snd.play("tick");
       S.tasks = S.tasks.filter((z) => z !== t);
       save();
       render();
     };
-    li.append(cb, nm, tm, go, x);
+    li.append(cb, nm, tm, go, ed, x);
     ul.appendChild(li);
   });
   const dn = S.tasks.filter((t) => t.done).length;
@@ -189,10 +237,12 @@ function addTask() {
     $("#name").focus();
     return;
   }
+  const desc = $("#desc").value.trim();
   const sec = newSec;
   S.tasks.push({
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
     name: n,
+    desc,
     sec,
     left: sec,
     spent: 0,
@@ -201,11 +251,15 @@ function addTask() {
   save();
   render();
   $("#name").value = "";
+  $("#desc").value = "";
   $("#name").focus();
   Snd.play("tick");
 }
 $("#add").onclick = addTask;
 $("#name").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") addTask();
+});
+$("#desc").addEventListener("keydown", (e) => {
   if (e.key === "Enter") addTask();
 });
 $("#clr").onclick = () => {
@@ -230,7 +284,10 @@ $("#cfm").addEventListener("pointerdown", (e) => {
   if (e.target === $("#cfm")) $("#cfm").classList.remove("on");
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") $("#cfm").classList.remove("on");
+  if (e.key === "Escape") {
+    $("#cfm").classList.remove("on");
+    closeEdit();
+  }
 });
 
 /* Focus session */
@@ -301,6 +358,7 @@ function open(id) {
   F.tot = F.rem;
   last = "";
   $("#ft").textContent = t.name;
+  $("#fd").textContent = t.desc || "";
   $("#fm").classList.add("on");
   document.body.style.overflow = "hidden";
   if (document.activeElement) document.activeElement.blur();
@@ -450,14 +508,18 @@ const Dial = {
     this.m = Math.floor((sec % 3600) / 60);
     this.prev = this.m;
     $("#dlg").classList.add("on");
-    this.draw();
-    $("#dset").focus();
+    this.draw(true);
+    $("#dm").focus();
+    $("#dm").select();
   },
   close() {
     $("#dlg").classList.remove("on");
   },
-  draw() {
-    $("#dro").textContent = p2(this.h) + ":" + p2(this.m) + ":00";
+  draw(syncInputs = true) {
+    if (syncInputs) {
+      $("#dh").value = p2(this.h);
+      $("#dm").value = p2(this.m);
+    }
     const a = (this.m / 60) * 2 * Math.PI,
       R = 92,
       x = 120 + R * Math.sin(a),
@@ -497,7 +559,7 @@ const Dial = {
       else m = 0;
     }
     this.m = this.prev = m;
-    this.draw();
+    this.draw(true);
   },
   step(d) {
     let m = this.m + d;
@@ -513,9 +575,56 @@ const Dial = {
       } else m = 0;
     }
     this.m = this.prev = m;
-    this.draw();
+    this.draw(true);
   },
 };
+
+/* Manual keyboard inputs for hours & minutes */
+const dhInput = $("#dh");
+const dmInput = $("#dm");
+
+dhInput.addEventListener("input", () => {
+  const raw = dhInput.value.replace(/\D/g, "");
+  if (raw === "") {
+    Dial.h = 0;
+    Dial.draw(false);
+    return;
+  }
+  const val = clamp(raw, 0, 23);
+  if (Number(raw) > 23) dhInput.value = val;
+  Dial.h = val;
+  Dial.draw(false);
+});
+dhInput.addEventListener("blur", () => {
+  dhInput.value = p2(Dial.h);
+});
+
+dmInput.addEventListener("input", () => {
+  const raw = dmInput.value.replace(/\D/g, "");
+  if (raw === "") {
+    Dial.m = Dial.prev = 0;
+    Dial.draw(false);
+    return;
+  }
+  const val = clamp(raw, 0, 59);
+  if (Number(raw) > 59) dmInput.value = val;
+  Dial.m = Dial.prev = val;
+  Dial.draw(false);
+});
+dmInput.addEventListener("blur", () => {
+  dmInput.value = p2(Dial.m);
+});
+
+[dhInput, dmInput].forEach((inp) => {
+  inp.addEventListener("focus", () => inp.select());
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      $("#dset").click();
+    }
+  });
+});
+
 let tk = "";
 for (let i = 0; i < 12; i++) {
   const a = (i * Math.PI) / 6,
@@ -548,11 +657,11 @@ dv.addEventListener("pointerup", () => {
 });
 $("#hp1").onclick = () => {
   Dial.h = Math.min(23, Dial.h + 1);
-  Dial.draw();
+  Dial.draw(true);
 };
 $("#hm1").onclick = () => {
   Dial.h = Math.max(0, Dial.h - 1);
-  Dial.draw();
+  Dial.draw(true);
 };
 $("#dcn").onclick = () => Dial.close();
 $("#dset").onclick = () => {
@@ -566,8 +675,13 @@ $("#dlg").addEventListener("pointerdown", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (!$("#dlg").classList.contains("on")) return;
-  if (e.key === "Escape") Dial.close();
-  else if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+  if (e.key === "Escape") {
+    Dial.close();
+    return;
+  }
+  const active = document.activeElement;
+  if (active === dhInput || active === dmInput) return;
+  if (e.key === "ArrowUp" || e.key === "ArrowRight") {
     e.preventDefault();
     Dial.step(1);
   } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {

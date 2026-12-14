@@ -7,9 +7,9 @@
   <meta name="description"
     content="FOCUS is a minimalist to-do list with a built-in focus timer and a running total of time spent. Set hours and minutes per task, start a full-screen distraction-free countdown, and hear synthesized chimes. Similar to Pomodoro and time-tracking apps." />
   <meta
-  name="viewport"
-  content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
-/>
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+  />
   <meta name="theme-color" content="#000000" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="./public/logo.png" />
@@ -51,10 +51,15 @@
 
   <div class="add-dock">
     <div class="add">
-      <input type="text" id="name" placeholder="What are you working on?" maxlength="120" autocomplete="off" />
-      <button class="dl" id="dl" type="button" aria-label="Set duration"></button>
-      <button class="btn" id="add">Add Task</button>
-    </div>
+      <div class="add-fields">
+        <input type="text" id="name" placeholder="What are you working on?" maxlength="120" autocomplete="off" />
+        <input type="text" id="desc" placeholder="Any context? (optional)" maxlength="300" autocomplete="off" />
+      </div>
+      <div class="add-actions">
+        <button class="dl" id="dl" type="button" aria-label="Set duration"></button>
+        <button class="btn" id="add">Add Task</button>
+      </div>
+    </div>  
   </div>
 
   <div id="cfm" role="alertdialog" aria-modal="true" aria-labelledby="ctt">
@@ -69,17 +74,40 @@
     </div>
   </div>
 
+  <div id="edlg" role="dialog" aria-modal="true" aria-labelledby="ett">
+    <div class="dbox edbox">
+      <div class="lbl2" id="ett">Edit task</div>
+      <div class="efields">
+        <input type="text" id="ename" placeholder="Task title" maxlength="120" autocomplete="off" />
+        <textarea id="edesc" placeholder="Optional description or notes..." maxlength="300" rows="3"></textarea>
+      </div>
+      <div class="drow">
+        <button id="ecn" type="button">Cancel</button><button id="esv" class="btn" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
   <div id="dlg" role="dialog" aria-modal="true" aria-label="Set duration">
     <div class="dbox">
       <div class="lbl2">Set duration</div>
-      <div class="dro" id="dro">00:25:00</div>
+      <div class="dro-inputs" aria-label="Manual time input">
+        <label class="tunit">
+          <input type="number" id="dh" min="0" max="23" inputmode="numeric" aria-label="Hours" />
+          <span>hr</span>
+        </label>
+        <span class="tsep">:</span>
+        <label class="tunit">
+          <input type="number" id="dm" min="0" max="59" inputmode="numeric" aria-label="Minutes" />
+          <span>min</span>
+        </label>
+      </div>
       <svg id="dial" viewBox="0 0 240 240">
         <circle cx="120" cy="120" r="92" fill="none" style="stroke: var(--line)" stroke-width="14" />
         <g id="dtk"></g>
         <path id="darc" d="" fill="none" style="stroke: var(--accent)" stroke-width="14" stroke-linecap="round" />
         <circle id="dhd" r="15" cx="120" cy="28" style="fill: var(--card); stroke: var(--accent)" stroke-width="4" />
         <text x="120" y="124" text-anchor="middle" font-size="12" style="fill: var(--slate)">
-          drag to set minutes
+          drag or type above
         </text>
       </svg>
       <div class="drow">
@@ -94,6 +122,7 @@
   <div id="fm" role="dialog" aria-modal="true" aria-labelledby="ft">
     <div class="lbl">Currently focusing on</div>
     <div id="ft"></div>
+    <div id="fd"></div>
     <div id="clk">00:25:00</div>
     <div class="bar">
       <div id="pg"></div>
